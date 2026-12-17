@@ -1,62 +1,65 @@
 # JBrowse genome sequence search
 
-A JBrowse 2 plugin that searches **every sequence of one assembly** for a DNA
-sequence and shows the matches as a clickable list and as a normal feature
-track. Click a match to go to it; use **Previous**/**Next** to step through
-matches in genome order.
+A JBrowse 2 plugin that searches every sequence of an assembly for a DNA
+sequence, not just the region on screen. Matches appear in a clickable list
+and as a feature track. Click a match to go to it, or step through them in
+genome order with **Previous** and **Next**.
 
-**Version 0.1.1** · plugin name `GenomeSequenceSearch` · supports **JBrowse Web
-and JBrowse Desktop 4.3.x** (tested with 4.3.0; see [Compatibility](#compatibility)).
+Version 0.1.1 supports JBrowse Web and Desktop 4.3.x and was tested with 4.3.0
+(see [Compatibility](#compatibility)). The plugin is a single JavaScript file,
+with no search server or custom JBrowse build. Searching runs in JBrowse's
+background worker, reading each sequence in 1 Mb chunks.
 
-- No search server, JBrowse fork or custom JBrowse build is needed. The plugin
-  is a single versioned JavaScript file. It is served by this repository's
-  GitHub Pages site together with the other plugins, at
-  `https://jonjoet.github.io/web-plugins/jbrowse-sequence-search/0.1.1/jbrowse-sequence-search.js`.
-  You can also host it on your own server.
-- Searching runs in JBrowse's background worker, so the browser stays
-  responsive. The search reads each sequence in 1 Mb pieces.
-- [DEPLOYMENT.md](DEPLOYMENT.md) covers server layout, Web configuration,
-  Desktop installation, offline use and upgrades.
-- [docs/DESIGN.md](docs/DESIGN.md) records design decisions and the JBrowse
-  4.3.0 source findings they rest on.
-- [CHANGELOG.md](CHANGELOG.md) lists what changed in each version and how to
-  upgrade.
-- [docs/MANUAL-DESKTOP-CHECK.md](docs/MANUAL-DESKTOP-CHECK.md) is a short
-  manual check for your own Desktop installation and server.
-- [verification/](verification/) holds the saved evidence from the browser
-  runs.
+## Install
+
+The released file is served from this repository's GitHub Pages site:
+
+```text
+https://jonjoet.github.io/web-plugins/jbrowse-sequence-search/0.1.1/jbrowse-sequence-search.js
+```
+
+- **JBrowse Web:** add the plugin to the `plugins` section of your
+  deployment's `config.json`, with name `GenomeSequenceSearch` and the URL
+  above (or a copy on your own server). Ordinary Web users can't add plugins
+  themselves in 4.3.0, so this is done once for everyone.
+- **JBrowse Desktop:** open **Tools → Plugin store → Add custom plugin**, enter
+  plugin name `GenomeSequenceSearch` and the URL above, and press **Submit**.
+  The plugin is saved in that session.
+
+[DEPLOYMENT.md](DEPLOYMENT.md) covers self-hosting, the exact Web
+configuration, offline Desktop use, and upgrades.
 
 ## Using it
 
 1. Choose **Tools → Search genome…**, or **Search genome…** in a linear genome
-   view's menu (☰). The menu item sits just below the built-in
-   *Sequence search*. The panel opens on the right.
+   view's menu (☰), just below the built-in *Sequence search*. The panel opens
+   on the right.
 2. **Assembly** defaults to the view you opened it from. The panel states the
    scope, for example *“Searches all 25 sequences of hg38 (3.10 Gb), both
    strands — the whole assembly, not just the region on screen.”*
-3. Paste a **DNA sequence** and press **Search**. A progress bar shows how much
-   of the assembly has been searched and how many matches so far. **Stop**
-   cancels; pressing **Restart search** with a new sequence replaces the
+3. Paste a DNA sequence and press **Search**. A progress bar shows how much of
+   the assembly has been searched and how many matches have been found.
+   **Stop** cancels, and **Restart search** with a new sequence replaces the
    running search.
-4. The result message says whether the list is complete
-   (see [Outcomes](#outcomes)).
-5. The list shows match number, sequence (contig), start, end, strand and the
-   matched bases. Coordinates are **1-based and inclusive**, as in the JBrowse
-   location box. Click a row to show the match with flanking sequence (at
-   least 50 bp, or the match length, on each side). **Previous** and **Next**
-   move through the list in genome order and stop at the first and last match.
+4. The result message says whether the list is complete (see
+   [Outcomes](#outcomes)).
+5. The list shows match number, sequence (contig), start, end, strand, and the
+   matched bases. Coordinates are 1-based and inclusive, as in the JBrowse
+   location box. Clicking a row shows the match with at least 50 bp of flanking
+   sequence (or the match length, if longer) on each side. **Previous** and
+   **Next** stop at the first and last match.
 6. A results track named like *“Search: GAATTC in hg38”* is added to the view.
-   It is a normal feature track: features are labelled *Match 12* and so on,
-   and clicking one shows its details. The list and the track read the same
-   stored result set (see [Results and sessions](#results-and-sessions)), so
-   they cannot disagree.
+   Its features are labelled *Match 12* and so on. The list and the track read
+   the same stored results (see [Results and sessions](#results-and-sessions)),
+   so they can't disagree.
 
-The panel is an ordinary JBrowse side panel. It stays open, with its results,
-while you navigate. You can reopen it from either menu.
+The panel is an ordinary JBrowse side panel. It stays open with its results
+while you navigate, and you can reopen it from either menu.
 
 ![JBrowse Desktop showing match 2 of 6 in the results list and genome view](verification/2026-10-18-6865501/desktop/06-desktop-navigated-chunk-boundary.png)
 
-Desktop results list, second of six planted hits, crossing the 1 Mb chunk boundary.
+*JBrowse Desktop: the second of six planted test matches, which crosses the
+1 Mb chunk boundary.*
 
 ## Search rules
 
@@ -247,6 +250,17 @@ The Desktop script covers the following:
 - saved results matching the list;
 - results after quitting and reopening;
 - rejection of a `file://` plugin URL.
+
+## More documentation
+
+- [DEPLOYMENT.md](DEPLOYMENT.md): hosting, configuration, offline Desktop use,
+  and upgrades
+- [docs/DESIGN.md](docs/DESIGN.md): design decisions and the JBrowse 4.3.0
+  source findings they rest on
+- [CHANGELOG.md](CHANGELOG.md): changes and upgrade notes for each version
+- [docs/MANUAL-DESKTOP-CHECK.md](docs/MANUAL-DESKTOP-CHECK.md): a short manual
+  check for your own Desktop installation and server
+- [verification/](verification/): saved evidence from the browser runs
 
 ## License
 
