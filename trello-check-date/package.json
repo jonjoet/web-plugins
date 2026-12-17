@@ -2,6 +2,7 @@
   "name": "trello-check-date",
   "version": "0.2.1",
   "private": true,
+  "license": "MIT",
   "type": "module",
   "engines": { "node": ">=22.13.0" },
   "scripts": {

@@ -3,6 +3,7 @@
 !trello-check-date/
 !jbrowse-sequence-search/releases/
 !site/stage-site.sh
+!site/index.html
 !site/nginx.conf.template
 **/node_modules
 **/dist

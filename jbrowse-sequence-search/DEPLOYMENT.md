@@ -6,8 +6,7 @@ ways to host it:
 - **This repository's GitHub Pages site**, which serves every plugin in the
   repository at once. See [GitHub Pages](#github-pages). The released URL
   for 0.1.1 is
-  `https://jonjoet.github.io/web-plugins/jbrowse-sequence-search/0.1.1/jbrowse-sequence-search.js`
-  once the site is deployed from `main`.
+  `https://jonjoet.github.io/web-plugins/jbrowse-sequence-search/0.1.1/jbrowse-sequence-search.js`.
 - **Your own web server**, next to your JBrowse Web deployment or anywhere
   your users' browsers and JBrowse Desktop can reach. Pages is optional; the
   same versioned folder works from any static host.
@@ -19,9 +18,6 @@ unpkg, npm and the public JBrowse plugin store are not involved.
 - Format: what JBrowse calls a UMD plugin (a classic script). JBrowse loads it
   on the page and again in its web worker.
 - Supported: JBrowse Web and Desktop **4.3.x**, tested with 4.3.0.
-
-Nothing in this document has been deployed yet. Placeholders such as
-`https://jbrowse.example.org` stand for your server.
 
 ## Artifacts
 
@@ -85,9 +81,9 @@ staged together by [`.github/workflows/pages.yml`](../.github/workflows/pages.ym
 1. It runs each plugin's checks (the per-plugin workflows, reused).
 2. It builds the Trello Power-Up with its configured key.
 3. It stages the site with [`site/stage-site.sh`](../site/stage-site.sh):
-   `trello-check-date/` from the Trello build, and every folder in
-   [`releases/`](releases/) as `jbrowse-sequence-search/<version>/`, with
-   checksums verified.
+   the [home page](../site/index.html), `trello-check-date/` from the Trello
+   build, and every folder in [`releases/`](releases/) as
+   `jbrowse-sequence-search/<version>/`, with checksums verified.
 4. It deploys that single site.
 
 The workflow runs on pushes to `main` that touch either plugin, `site/` or the
@@ -150,9 +146,6 @@ Plugin store shows **Add custom plugin** only in admin mode (a page opened
 with an `adminKey`, as used by `jbrowse admin-server`; checked in the 4.3.0
 source). So for Web, the plugin goes in `config.json`, and then everyone has
 it.
-
-The tested configuration is in [example/config.json](example/config.json),
-with instructions in [example/README.md](example/README.md).
 
 ## JBrowse Desktop
 

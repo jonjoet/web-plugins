@@ -207,3 +207,7 @@ and card navigation through the persistent connector. The integration probe rema
 from the overdue scan implementation.
 
 See [SECURITY.md](SECURITY.md) for credential handling and revocation.
+
+## License
+
+[MIT](../LICENSE)

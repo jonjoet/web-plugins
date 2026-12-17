@@ -11,8 +11,8 @@ and JBrowse Desktop 4.3.x** (tested with 4.3.0; see [Compatibility](#compatibili
 - No search server, JBrowse fork or custom JBrowse build is needed. The plugin
   is a single versioned JavaScript file. It is served by this repository's
   GitHub Pages site together with the other plugins, at
-  `https://jonjoet.github.io/web-plugins/jbrowse-sequence-search/0.1.1/jbrowse-sequence-search.js`
-  once deployed from `main`, and can equally be hosted on your own server.
+  `https://jonjoet.github.io/web-plugins/jbrowse-sequence-search/0.1.1/jbrowse-sequence-search.js`.
+  You can also host it on your own server.
 - Searching runs in JBrowse's background worker, so the browser stays
   responsive. The search reads each sequence in 1 Mb pieces.
 - [DEPLOYMENT.md](DEPLOYMENT.md) covers server layout, Web configuration,
@@ -38,8 +38,8 @@ and JBrowse Desktop 4.3.x** (tested with 4.3.0; see [Compatibility](#compatibili
    of the assembly has been searched and how many matches so far. **Stop**
    cancels; pressing **Restart search** with a new sequence replaces the
    running search.
-4. The result message says exactly what was searched and whether the list is
-   complete (see [Outcomes](#outcomes)).
+4. The result message says whether the list is complete
+   (see [Outcomes](#outcomes)).
 5. The list shows match number, sequence (contig), start, end, strand and the
    matched bases. Coordinates are **1-based and inclusive**, as in the JBrowse
    location box. Click a row to show the match with flanking sequence (at
@@ -54,6 +54,10 @@ and JBrowse Desktop 4.3.x** (tested with 4.3.0; see [Compatibility](#compatibili
 The panel is an ordinary JBrowse side panel. It stays open, with its results,
 while you navigate. You can reopen it from either menu.
 
+![JBrowse Desktop showing match 2 of 6 in the results list and genome view](verification/2026-10-18-6865501/desktop/06-desktop-navigated-chunk-boundary.png)
+
+Desktop results list, second of six planted hits, crossing the 1 Mb chunk boundary.
+
 ## Search rules
 
 | Topic | Behaviour |
@@ -61,16 +65,16 @@ while you navigate. You can reopen it from either menu.
 | Scope | Every sequence (contig/chromosome) of the selected assembly, regardless of what is on screen. One assembly per search, never all loaded assemblies. |
 | Strands | Both strands by default; forward-only and reverse-only are options. |
 | Case | Case-insensitive. Soft-masked (lowercase) genome sequence matches like any other. |
-| Overlaps | All overlapping occurrences are reported, e.g. `AAA` in `AAAAAA` gives 4 matches per strand. |
+| Overlaps | All overlapping occurrences are reported. |
 | Reverse strand | A reverse-strand match is reported at its forward-strand interval with strand **−**, and its matched sequence is shown 5′→3′ on the − strand (equal to the query). |
 | Palindromes | A location that matches on both strands (e.g. `GAATTC`, its own reverse complement) is listed **once**, with strand **both**, and the panel says so. With a single strand selected it is listed on that strand. |
 | Contig boundaries | A match never spans two sequences. |
-| Chunk boundaries | Sequences are read in 1 Mb chunks that overlap by query length − 1. Each match belongs to the chunk containing its start, so none is lost or duplicated (tested exhaustively against brute force with chunk sizes from 1 bp). |
+| Chunk boundaries | Sequences are read in 1 Mb chunks that overlap by query length − 1. Each match belongs to the chunk containing its start, so none is lost or duplicated. |
 | Pasted text | Spaces, line breaks and digits (GenBank/EMBL numbering) are ignored, as is one FASTA header line (`>…`) at the top. The panel says what was ignored. More than one FASTA record is rejected. |
 | Invalid input | `U`, gap characters (`-`), regular-expression syntax (`. * [ ] ( ) |` …) and other non-nucleotide letters are rejected with an explanation; nothing is silently dropped. |
 | Length | 1–10,000 bases for exact searches; 1–100 with ambiguity codes. Long sequences are shown shortened in the list and in track features (first and last bases plus the length); coordinates are always exact. |
 | Ambiguity codes | Off by default; a query containing `N`, `R`, `Y`, … is rejected until **Allow ambiguity codes** is ticked. Then each IUPAC code matches its set of bases (`N` = A/C/G/T, `R` = A/G, `Y` = C/T, `S`, `W`, `K`, `M`, `B`, `D`, `H`, `V`). This is not regular-expression syntax. A query code never matches an `N` (or any non-ACGT letter) in the genome, so assembly gaps are never matches. The list shows the actual genome bases for each match. |
-| Result limit | The search stops after **10,000** matches, see below. |
+| Result limit | The list holds up to **10,000** matches. Exactly 10,000 matches can be a complete result if the search covers the whole assembly. |
 | Regular expressions | Not supported in this release (see [docs/DESIGN.md](docs/DESIGN.md#regular-expressions)). |
 | Circular sequences | Not supported. JBrowse 4.3 assemblies carry no topology information, so every sequence is treated as linear, and a match that wraps around the origin of a circular chromosome (e.g. mitochondrion, plasmid) is **not found**. |
 | Mismatches/indels | Exact matching only (apart from ambiguity codes). |
@@ -81,13 +85,18 @@ while you navigate. You can reopen it from either menu.
 | --- | --- |
 | *Found N matches. Searched all K sequences of …* (green) | Complete: every sequence and the chosen strands were searched, and every match is listed. |
 | *No matches. Searched all K sequences of …* (blue) | Complete, with zero matches. No track is created. |
-| *Incomplete: stopped at the limit of 10,000 matches …* (amber) | More than 10,000 matches exist. The first 10,000 in genome order are listed, through the named position; the rest of the assembly was not searched. Use a longer sequence. |
-| *Incomplete: search stopped …* (amber) | You pressed Stop. Matches starting up to the named position are listed; nothing after it was searched. |
+| *Incomplete: stopped at the limit of 10,000 matches …* (amber) | More than 10,000 matches exist. The list includes every match in genome order through the start of the 10,000th match, inclusive. The search may have scanned farther to detect another match or finish reads already in progress. |
+| *Incomplete: search stopped …* (amber) | You pressed Stop. The list includes all matches starting up to the named position. |
 | *Incomplete: the search failed (…)* (red) | A sequence could not be read, for example a network or file error. Matches before the named position are listed. |
 
 Incomplete results tracks get *(incomplete)* in their names.
 
 ## Results and sessions
+
+**Before sharing:** Saved, shared, or exported sessions (including Web share
+links and `.jbrowse` files) include the query sequence in the search form
+and every results track, including earlier hidden tracks. If the sequence
+is confidential, clear the form and remove those tracks before sharing.
 
 - Results live in one place: the results track's configuration, in a compact
   text encoding of about 11–14 bytes per match plus a small header; 10,000
@@ -141,7 +150,7 @@ Before upgrading JBrowse, follow the upgrade checklist in
 - Exact or IUPAC matching only. There are no regular expressions, mismatches
   or gaps, and the query is at most 10,000 bases (100 with ambiguity codes).
   A single difference anywhere in a long query means no match.
-- At most 10,000 matches per search, clearly labelled when reached.
+- At most 10,000 matches are listed per search (see [Outcomes](#outcomes)).
 - Circular-origin-spanning matches are not found (see above).
 - One assembly per search.
 - Speed depends on how fast the server delivers sequence. In testing, a
@@ -191,7 +200,6 @@ same commit gives byte-identical files.
 | `tests/browser/` | End-to-end checks against real JBrowse Web and Desktop releases |
 | `releases/` | Released builds served by GitHub Pages; immutable ([releases/README.md](releases/README.md)) |
 | `tools/` | Build script, release check, and JBrowse 4.3.0's shared-module list |
-| `example/` | Minimal runnable example ([example/README.md](example/README.md)) |
 | `verification/` | Saved evidence from browser runs |
 
 ### Browser checks
@@ -239,3 +247,7 @@ The Desktop script covers the following:
 - saved results matching the list;
 - results after quitting and reopening;
 - rejection of a `file://` plugin URL.
+
+## License
+
+[MIT](../LICENSE)

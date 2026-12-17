@@ -3,6 +3,7 @@
 # Usage: sh site/stage-site.sh <trello-check-date build dir> <output dir>
 #
 # Layout (the Pages site is served at /web-plugins/):
+#   <out>/index.html                             plugin guides
 #   <out>/trello-check-date/...                   Trello Power-Up build
 #   <out>/jbrowse-sequence-search/<version>/...    every committed JBrowse release
 # A Pages deployment replaces the whole site, so anything not staged here
@@ -17,6 +18,7 @@ test -f "$trello_dist/apps/overdue-checklist/connector.html" || {
 
 rm -rf "$out"
 mkdir -p "$out/trello-check-date" "$out/jbrowse-sequence-search"
+cp "$root/site/index.html" "$out/"
 cp -R "$trello_dist/." "$out/trello-check-date/"
 
 releases="$root/jbrowse-sequence-search/releases"

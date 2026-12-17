@@ -5,6 +5,7 @@ One GitHub Pages site serves every plugin in this repository at
 
 | Path | Source |
 | --- | --- |
+| `index.html` | [Links to both plugin guides](index.html) |
 | `trello-check-date/…` | the Trello Power-Up, built by the workflow with the configured key |
 | `jbrowse-sequence-search/<version>/…` | each committed release in `jbrowse-sequence-search/releases/` |
 
@@ -17,7 +18,7 @@ publishes. Deployment is gated by the repository variable
 
 `stage-site.sh` fails rather than publish an incomplete site. It fails if:
 
-- the Trello connector is missing;
+- the home page or Trello connector is missing;
 - there are no JBrowse releases;
 - a release's checksums do not match.
 
@@ -67,8 +68,8 @@ Notes:
   here does not change that registration.
 
 Tested: built and run with the defaults and with host port 9123 → container
-port 9000, and with a port set in `.env`. The redirect, directory listing,
-Trello connector and JBrowse plugin (byte-identical to the release, served as
+port 9000, and with a port set in `.env`. The redirect,
+Trello connector, and JBrowse plugin (byte-identical to the release, served as
 `application/javascript`) were checked. JBrowse Desktop 4.3.0 loaded the
 plugin from it and searched.
 
