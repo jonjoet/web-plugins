@@ -210,4 +210,4 @@ See [SECURITY.md](SECURITY.md) for credential handling and revocation.
 
 ## License
 
-[MIT](../LICENSE)
+[MIT](../LICENSE). The build includes [Vite's notice for its module preload polyfill](public/THIRD_PARTY_NOTICES.txt).
