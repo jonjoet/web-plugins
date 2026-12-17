@@ -18,9 +18,7 @@ See the [plugin README](jbrowse-sequence-search/README.md) to install and use it
 
 A read-only Power-Up (v0.2.1) that lists checklist items from one board or from
 all open boards, with active, dated, and overdue filters, and opens cards in
-the current tab or a new one. Filtering and current-tab navigation have been
-confirmed in live use on a single board. Whether all-board scans collect every
-item hasn't been confirmed live yet.
+the current tab or a new one.
 
 The Power-Up isn't listed in Trello's public directory. You register it
 privately in your own workspace. The hosted copy is built with this
