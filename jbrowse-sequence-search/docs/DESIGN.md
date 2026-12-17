@@ -79,14 +79,14 @@ then saves and reopens the session (`setPluginsUpdated`).
   ownership ranges `[start, end)` for hit starts. The read range extends by
   `queryLength − 1` but never past the contig end. Each hit is owned by
   exactly one chunk, and no read crosses into another contig. Unit tests
-  compare against brute force for chunk sizes 1…5000 on several contigs and
-  queries.
+  compare results against brute force for ten chunk sizes ranging from
+  1 to 5,000 bp on several contigs and queries.
 - **Runner** (`src/search/run.js`): at most 2 chunk requests in flight;
   chunks are dispatched in genome order. A chunk returns at most
   `maxHits + 1` hits, which is enough to detect the limit. Only the
   contiguous prefix of finished chunks counts, so every coverage statement
   ("listed through chrX:N") is exact:
-  - limit reached: the first 10,000 hits in genome order, labelled
+  - more than 10,000 hits: the first 10,000 in genome order, labelled
     incomplete;
   - Stop: nothing new is dispatched, in-flight reads are aborted through
     JBrowse stop tokens, and results arriving after the abort are discarded;

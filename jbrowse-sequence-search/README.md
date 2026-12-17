@@ -1,58 +1,65 @@
 # JBrowse genome sequence search
 
-A JBrowse 2 plugin that searches **every sequence of one assembly** for a DNA
-sequence and shows the matches as a clickable list and as a normal feature
-track. Click a match to go to it; use **Previous**/**Next** to step through
-matches in genome order.
+A JBrowse 2 plugin that searches every sequence of an assembly for a DNA
+sequence, not just the region on screen. Matches appear in a clickable list
+and as a feature track. Click a match to go to it, or step through them in
+genome order with **Previous** and **Next**.
 
-**Version 0.1.1** · plugin name `GenomeSequenceSearch` · supports **JBrowse Web
-and JBrowse Desktop 4.3.x** (tested with 4.3.0; see [Compatibility](#compatibility)).
+Version 0.1.1 supports JBrowse Web and Desktop 4.3.x and was tested with 4.3.0
+(see [Compatibility](#compatibility)). The plugin is a single JavaScript file,
+with no search server or custom JBrowse build. Searching runs in JBrowse's
+background worker, reading each sequence in 1 Mb chunks.
 
-- No search server, JBrowse fork or custom JBrowse build is needed. The plugin
-  is a single versioned JavaScript file. It is served by this repository's
-  GitHub Pages site together with the other plugins, at
-  `https://jonjoet.github.io/web-plugins/jbrowse-sequence-search/0.1.1/jbrowse-sequence-search.js`
-  once deployed from `main`, and can equally be hosted on your own server.
-- Searching runs in JBrowse's background worker, so the browser stays
-  responsive. The search reads each sequence in 1 Mb pieces.
-- [DEPLOYMENT.md](DEPLOYMENT.md) covers server layout, Web configuration,
-  Desktop installation, offline use and upgrades.
-- [docs/DESIGN.md](docs/DESIGN.md) records design decisions and the JBrowse
-  4.3.0 source findings they rest on.
-- [CHANGELOG.md](CHANGELOG.md) lists what changed in each version and how to
-  upgrade.
-- [docs/MANUAL-DESKTOP-CHECK.md](docs/MANUAL-DESKTOP-CHECK.md) is a short
-  manual check for your own Desktop installation and server.
-- [verification/](verification/) holds the saved evidence from the browser
-  runs.
+## Install
+
+The released file is served from this repository's GitHub Pages site:
+
+```text
+https://jonjoet.github.io/web-plugins/jbrowse-sequence-search/0.1.1/jbrowse-sequence-search.js
+```
+
+- **JBrowse Web:** add the plugin to the `plugins` section of your
+  deployment's `config.json`, with name `GenomeSequenceSearch` and the URL
+  above (or a copy on your own server). Ordinary Web users can't add plugins
+  themselves in 4.3.0, so this is done once for everyone.
+- **JBrowse Desktop:** open **Tools → Plugin store → Add custom plugin**, enter
+  plugin name `GenomeSequenceSearch` and the URL above, and press **Submit**.
+  The plugin is saved in that session.
+
+[DEPLOYMENT.md](DEPLOYMENT.md) covers self-hosting, the exact Web
+configuration, offline Desktop use, and upgrades.
 
 ## Using it
 
 1. Choose **Tools → Search genome…**, or **Search genome…** in a linear genome
-   view's menu (☰). The menu item sits just below the built-in
-   *Sequence search*. The panel opens on the right.
+   view's menu (☰), just below the built-in *Sequence search*. The panel opens
+   on the right.
 2. **Assembly** defaults to the view you opened it from. The panel states the
    scope, for example *“Searches all 25 sequences of hg38 (3.10 Gb), both
    strands — the whole assembly, not just the region on screen.”*
-3. Paste a **DNA sequence** and press **Search**. A progress bar shows how much
-   of the assembly has been searched and how many matches so far. **Stop**
-   cancels; pressing **Restart search** with a new sequence replaces the
+3. Paste a DNA sequence and press **Search**. A progress bar shows how much of
+   the assembly has been searched and how many matches have been found.
+   **Stop** cancels, and **Restart search** with a new sequence replaces the
    running search.
-4. The result message says exactly what was searched and whether the list is
-   complete (see [Outcomes](#outcomes)).
-5. The list shows match number, sequence (contig), start, end, strand and the
-   matched bases. Coordinates are **1-based and inclusive**, as in the JBrowse
-   location box. Click a row to show the match with flanking sequence (at
-   least 50 bp, or the match length, on each side). **Previous** and **Next**
-   move through the list in genome order and stop at the first and last match.
+4. The result message says whether the list is complete (see
+   [Outcomes](#outcomes)).
+5. The list shows match number, sequence (contig), start, end, strand, and the
+   matched bases. Coordinates are 1-based and inclusive, as in the JBrowse
+   location box. Clicking a row shows the match with at least 50 bp of flanking
+   sequence (or the match length, if longer) on each side. **Previous** and
+   **Next** stop at the first and last match.
 6. A results track named like *“Search: GAATTC in hg38”* is added to the view.
-   It is a normal feature track: features are labelled *Match 12* and so on,
-   and clicking one shows its details. The list and the track read the same
-   stored result set (see [Results and sessions](#results-and-sessions)), so
-   they cannot disagree.
+   Its features are labelled *Match 12* and so on. The list and the track read
+   the same stored results (see [Results and sessions](#results-and-sessions)),
+   so they can't disagree.
 
-The panel is an ordinary JBrowse side panel. It stays open, with its results,
-while you navigate. You can reopen it from either menu.
+The panel is an ordinary JBrowse side panel. It stays open with its results
+while you navigate, and you can reopen it from either menu.
+
+![JBrowse Desktop showing match 2 of 6 in the results list and genome view](verification/2026-10-18-6865501/desktop/06-desktop-navigated-chunk-boundary.png)
+
+*JBrowse Desktop: the second of six planted test matches, which crosses the
+1 Mb chunk boundary.*
 
 ## Search rules
 
@@ -61,16 +68,16 @@ while you navigate. You can reopen it from either menu.
 | Scope | Every sequence (contig/chromosome) of the selected assembly, regardless of what is on screen. One assembly per search, never all loaded assemblies. |
 | Strands | Both strands by default; forward-only and reverse-only are options. |
 | Case | Case-insensitive. Soft-masked (lowercase) genome sequence matches like any other. |
-| Overlaps | All overlapping occurrences are reported, e.g. `AAA` in `AAAAAA` gives 4 matches per strand. |
+| Overlaps | All overlapping occurrences are reported. |
 | Reverse strand | A reverse-strand match is reported at its forward-strand interval with strand **−**, and its matched sequence is shown 5′→3′ on the − strand (equal to the query). |
 | Palindromes | A location that matches on both strands (e.g. `GAATTC`, its own reverse complement) is listed **once**, with strand **both**, and the panel says so. With a single strand selected it is listed on that strand. |
 | Contig boundaries | A match never spans two sequences. |
-| Chunk boundaries | Sequences are read in 1 Mb chunks that overlap by query length − 1. Each match belongs to the chunk containing its start, so none is lost or duplicated (tested exhaustively against brute force with chunk sizes from 1 bp). |
+| Chunk boundaries | Sequences are read in 1 Mb chunks that overlap by query length − 1. Each match belongs to the chunk containing its start, so none is lost or duplicated. |
 | Pasted text | Spaces, line breaks and digits (GenBank/EMBL numbering) are ignored, as is one FASTA header line (`>…`) at the top. The panel says what was ignored. More than one FASTA record is rejected. |
 | Invalid input | `U`, gap characters (`-`), regular-expression syntax (`. * [ ] ( ) |` …) and other non-nucleotide letters are rejected with an explanation; nothing is silently dropped. |
 | Length | 1–10,000 bases for exact searches; 1–100 with ambiguity codes. Long sequences are shown shortened in the list and in track features (first and last bases plus the length); coordinates are always exact. |
 | Ambiguity codes | Off by default; a query containing `N`, `R`, `Y`, … is rejected until **Allow ambiguity codes** is ticked. Then each IUPAC code matches its set of bases (`N` = A/C/G/T, `R` = A/G, `Y` = C/T, `S`, `W`, `K`, `M`, `B`, `D`, `H`, `V`). This is not regular-expression syntax. A query code never matches an `N` (or any non-ACGT letter) in the genome, so assembly gaps are never matches. The list shows the actual genome bases for each match. |
-| Result limit | The search stops after **10,000** matches, see below. |
+| Result limit | The list holds up to **10,000** matches. Exactly 10,000 matches can be a complete result if the search covers the whole assembly. |
 | Regular expressions | Not supported in this release (see [docs/DESIGN.md](docs/DESIGN.md#regular-expressions)). |
 | Circular sequences | Not supported. JBrowse 4.3 assemblies carry no topology information, so every sequence is treated as linear, and a match that wraps around the origin of a circular chromosome (e.g. mitochondrion, plasmid) is **not found**. |
 | Mismatches/indels | Exact matching only (apart from ambiguity codes). |
@@ -81,13 +88,18 @@ while you navigate. You can reopen it from either menu.
 | --- | --- |
 | *Found N matches. Searched all K sequences of …* (green) | Complete: every sequence and the chosen strands were searched, and every match is listed. |
 | *No matches. Searched all K sequences of …* (blue) | Complete, with zero matches. No track is created. |
-| *Incomplete: stopped at the limit of 10,000 matches …* (amber) | More than 10,000 matches exist. The first 10,000 in genome order are listed, through the named position; the rest of the assembly was not searched. Use a longer sequence. |
-| *Incomplete: search stopped …* (amber) | You pressed Stop. Matches starting up to the named position are listed; nothing after it was searched. |
+| *Incomplete: stopped at the limit of 10,000 matches …* (amber) | More than 10,000 matches exist. The list includes every match in genome order through the start of the 10,000th match, inclusive. The search may have scanned farther to detect another match or finish reads already in progress. |
+| *Incomplete: search stopped …* (amber) | You pressed Stop. The list includes all matches starting up to the named position. |
 | *Incomplete: the search failed (…)* (red) | A sequence could not be read, for example a network or file error. Matches before the named position are listed. |
 
 Incomplete results tracks get *(incomplete)* in their names.
 
 ## Results and sessions
+
+**Before sharing:** Saved, shared, or exported sessions (including Web share
+links and `.jbrowse` files) include the query sequence in the search form
+and every results track, including earlier hidden tracks. If the sequence
+is confidential, clear the form and remove those tracks before sharing.
 
 - Results live in one place: the results track's configuration, in a compact
   text encoding of about 11–14 bytes per match plus a small header; 10,000
@@ -141,7 +153,7 @@ Before upgrading JBrowse, follow the upgrade checklist in
 - Exact or IUPAC matching only. There are no regular expressions, mismatches
   or gaps, and the query is at most 10,000 bases (100 with ambiguity codes).
   A single difference anywhere in a long query means no match.
-- At most 10,000 matches per search, clearly labelled when reached.
+- At most 10,000 matches are listed per search (see [Outcomes](#outcomes)).
 - Circular-origin-spanning matches are not found (see above).
 - One assembly per search.
 - Speed depends on how fast the server delivers sequence. In testing, a
@@ -191,7 +203,6 @@ same commit gives byte-identical files.
 | `tests/browser/` | End-to-end checks against real JBrowse Web and Desktop releases |
 | `releases/` | Released builds served by GitHub Pages; immutable ([releases/README.md](releases/README.md)) |
 | `tools/` | Build script, release check, and JBrowse 4.3.0's shared-module list |
-| `example/` | Minimal runnable example ([example/README.md](example/README.md)) |
 | `verification/` | Saved evidence from browser runs |
 
 ### Browser checks
@@ -239,3 +250,18 @@ The Desktop script covers the following:
 - saved results matching the list;
 - results after quitting and reopening;
 - rejection of a `file://` plugin URL.
+
+## More documentation
+
+- [DEPLOYMENT.md](DEPLOYMENT.md): hosting, configuration, offline Desktop use,
+  and upgrades
+- [docs/DESIGN.md](docs/DESIGN.md): design decisions and the JBrowse 4.3.0
+  source findings they rest on
+- [CHANGELOG.md](CHANGELOG.md): changes and upgrade notes for each version
+- [docs/MANUAL-DESKTOP-CHECK.md](docs/MANUAL-DESKTOP-CHECK.md): a short manual
+  check for your own Desktop installation and server
+- [verification/](verification/): saved evidence from the browser runs
+
+## License
+
+[MIT](../LICENSE)

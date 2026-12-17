@@ -13,7 +13,7 @@ RUN --mount=type=secret,id=extra_ca,required=false \
     cd trello-check-date && npm ci --no-audit --no-fund
 COPY trello-check-date/ trello-check-date/
 COPY jbrowse-sequence-search/releases/ jbrowse-sequence-search/releases/
-COPY site/stage-site.sh site/
+COPY site/stage-site.sh site/index.html site/
 # The Trello Power-Up's public API key (not a secret, never a user token).
 # The default is a placeholder: the site builds and serves, but Trello
 # authorization only works with your real key.

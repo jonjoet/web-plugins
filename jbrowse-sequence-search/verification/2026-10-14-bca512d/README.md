@@ -42,8 +42,6 @@
   20-mer in 6.6 s. The main thread had at most one long task (59 ms), and the
   largest animation-frame gap was 72 ms. This was a one-off scratch run, and
   the script is not in the repository.
-- **Example:** `example/config.json` was loaded in JBrowse Web 4.3.0 with the
-  documented layout and found the three expected matches.
 
 ## Not verified
 

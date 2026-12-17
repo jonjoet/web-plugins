@@ -3,6 +3,7 @@
   "version": "0.1.1",
   "description": "JBrowse 2 plugin: whole-assembly DNA sequence search with a clickable results list and results track",
   "private": true,
+  "license": "MIT",
   "type": "module",
   "engines": { "node": ">=22.13.0" },
   "scripts": {

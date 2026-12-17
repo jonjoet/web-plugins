@@ -123,8 +123,8 @@ job fails, share its run link and error message to help diagnose the failure.
    It should load and say to open the Power-Up from a Trello board. It is not the
    checklist view and will not authorize you in a standalone tab.
 
-The repository website root may return 404 because this milestone has no root
-index page. Use the full connector URL above. If either deployment job is skipped,
+The site root links to the plugin guides. Use the full connector URL above
+for Trello. If either deployment job is skipped,
 check that the flag is the repository variable `TRELLO_PAGES_ENABLED=true` and that
 the run uses `main`. A missing/malformed app key fails the configured build; it
 will never silently publish the synthetic-key verification build.
